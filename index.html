@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f6b4f">
-<meta name="description" content="Menu Resipi / Recipe Menu">
+<meta name="description" content="ZA Menu Recipe">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<title>Menu Resipi</title>
+<title>ZA Menu Recipe</title>
 <style>
 :root{--paper:#f6f4ef;--surface:#ffffff;--ink:#1f2823;--muted:#5d6a63;--line:#dfe0d6;--herb:#2f6b4f;--herb-ink:#ffffff;--amber:#b7791f;--chip:#e8ece4;--danger:#a4262c;
   --display:"Fraunces",Georgia,"Times New Roman",serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
@@ -290,7 +290,7 @@ button.sel::after{content:'✓';position:absolute;top:8px;right:8px;z-index:1;ba
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="brand-row"><img class="logo" id="logo" alt=""><div class="brand" id="title">Menu Resipi</div></div><div class="top-actions" id="topActions"></div></div></header>
+<header class="top"><div class="wrap"><div class="brand-row"><img class="logo" id="logo" alt=""><div class="brand" id="title">ZA Menu Recipe</div></div><div class="top-actions" id="topActions"></div></div></header>
 <div class="wrap"><div id="status"></div></div>
 <main class="wrap" id="app"></main>
 <div id="dock" class="dock hidden"><button id="bulkBtn" class="ghost sm">Muat naik</button><button id="fab"></button></div>
@@ -321,7 +321,7 @@ const ADMIN_EMAIL = 'za.system.147@gmail.com';
 // ---------- language (Bahasa Melayu / English) ----------
 const I18N = {
   ms: {
-    appName: 'Menu Resipi', recipeTitle: 'Resipi', switchLang: 'English', install: 'Pasang aplikasi', installed: 'Aplikasi dipasang',
+    appName: 'ZA Menu Recipe', recipeTitle: 'Resipi', switchLang: 'English', install: 'Pasang aplikasi', installed: 'Aplikasi dipasang',
     installIos: 'Di iPhone: tekan Kongsi, kemudian “Add to Home Screen”.', signOut: 'Log keluar', signIn: 'Log masuk dengan Google',
     loginIntro: 'Log masuk untuk lihat dan urus resipi.', notAllowed: 'Akaun ini tiada kebenaran. Hubungi pentadbir.', authFail: 'Log masuk gagal. Cuba lagi.',
     addRecipe: '+ Tambah resipi', addNoPhoto: 'Tambah tanpa gambar', bulkUpload: 'Muat naik banyak gambar', searchPh: 'Cari resipi atau bahan',
@@ -351,7 +351,7 @@ const I18N = {
     close: '✕ Tutup', connecting: 'Masih menyambung ke resipi yang disimpan…', loadErr: 'Tidak dapat memuatkan resipi: {0}'
   },
   en: {
-    appName: 'Recipe Menu', recipeTitle: 'Recipe', switchLang: 'Bahasa Melayu', install: 'Install app', installed: 'App installed',
+    appName: 'ZA Menu Recipe', recipeTitle: 'Recipe', switchLang: 'Bahasa Melayu', install: 'Install app', installed: 'App installed',
     installIos: 'On iPhone: tap Share, then “Add to Home Screen”.', signOut: 'Sign out', signIn: 'Sign in with Google',
     loginIntro: 'Sign in to view and manage recipes.', notAllowed: 'This account is not allowed. Contact the admin.', authFail: 'Sign-in failed. Try again.',
     addRecipe: '+ Add recipe', addNoPhoto: 'Add without photo', bulkUpload: 'Upload many photos', searchPh: 'Search recipes or ingredients',
