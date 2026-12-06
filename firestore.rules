@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only these Google accounts can read or change recipes.
+    // Replace the example emails with your own.
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['you@example.com', 'partner@example.com'];
+    }
+
+    match /recipes/{recipeId} {
+      allow read, write: if allowed();
+
+      // Cooked photos and comments stored under each recipe
+      match /{subcollection}/{docId} {
+        allow read, write: if allowed();
+      }
+    }
+  }
+}

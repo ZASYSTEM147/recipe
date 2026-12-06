@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="description" content="Menu Resipi / Recipe Menu">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Menu Resipi</title>
+<style>
+:root{--paper:#f6f4ef;--surface:#ffffff;--ink:#1f2823;--muted:#5d6a63;--line:#dfe0d6;--herb:#2f6b4f;--herb-ink:#ffffff;--amber:#b7791f;--chip:#e8ece4;--danger:#a4262c;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#131a16;--surface:#1b2420;--ink:#e8efe9;--muted:#9aa89f;--line:#2e3a33;--herb:#7fc29d;--herb-ink:#10231a;--amber:#e0a852;--chip:#223029;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#131a16;--surface:#1b2420;--ink:#e8efe9;--muted:#9aa89f;--line:#2e3a33;--herb:#7fc29d;--herb-ink:#10231a;--amber:#e0a852;--chip:#223029;--danger:#ff8a80;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-left:16px;padding-right:16px}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px}
+.brand{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.01em}
+main.wrap{padding-top:22px;padding-bottom:120px}
+button{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--herb);border-radius:999px;padding:9px 16px;background:var(--herb);color:var(--herb-ink);cursor:pointer;transition:transform .08s ease}
+button:active{transform:scale(.98)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+button.sm{padding:6px 12px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,input[type="checkbox"]:focus-visible{outline:2px solid var(--herb);outline-offset:2px}
+.muted{color:var(--muted)}
+.meta{font-size:14px;color:var(--muted)}
+.hidden{display:none!important}
+#status{font-size:13px;color:var(--muted);padding:10px 0 0}
+dl{margin:0}
+.top-actions{display:flex;gap:6px;align-items:center;flex:none}
+.top-actions button{padding:7px 12px;font-size:13px}
+.brand-row{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;display:block;background:var(--chip)}
+.empty-logo{width:200px;max-width:70%;height:auto;display:block;margin:8px auto 4px;border-radius:18px}
+
+.login{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center;margin-top:24px;display:grid;gap:12px;justify-items:center}
+.login h1{margin:0}
+.login p{margin:0;color:var(--muted)}
+.login .warn{color:var(--danger)}
+
+/* Menu */
+.search input{font:inherit;width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:16px;margin-top:16px}
+button.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--ink);display:block;width:100%;font-weight:400;font-size:inherit}
+button.card:hover{border-color:var(--herb)}
+.thumb{aspect-ratio:4/3;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card-t{padding:12px 14px 14px}
+.card-n{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-t .meta{margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:56px 12px}
+.menu-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tabs{display:inline-flex;gap:4px;background:var(--chip);border-radius:999px;padding:4px;margin-top:14px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:7px 18px;border-radius:999px;font-weight:600}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rows{display:grid;gap:8px;margin-top:16px}
+button.lrow{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);text-align:left;cursor:pointer;font-weight:400;font-size:inherit}
+button.lrow:hover{border-color:var(--herb)}
+.lrow-img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--chip);display:block}
+.lrow-t{min-width:0;flex:1}
+.lrow-n{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Recipe sheet */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sheet{display:grid;gap:28px}
+@media (min-width:860px){.sheet{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;gap:44px}.photo-col{position:sticky;top:90px}}
+figure{margin:0}
+.frame{aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);width:100%;padding:0;border:0}
+.frame.zoom{cursor:zoom-in}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+h1{font-family:var(--display);font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:600;text-wrap:balance;letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:20px 0 0}
+@media (max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--surface);padding:12px 14px;min-width:0}
+.fact dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.fact dd{margin:4px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.block{border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+.block-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.block-head h2{font-family:var(--display);font-size:23px;margin:0;font-weight:600}
+.scaler{display:inline-flex;align-items:center;gap:8px}
+.scaler .sv{min-width:96px;text-align:center;font-weight:600}
+.scale-note{font-size:13px;color:var(--muted);margin-top:4px}
+ul.checks{list-style:none;padding:0;margin:0}
+ul.checks li{border-bottom:1px solid var(--line)}
+ul.checks li:last-child{border-bottom:0}
+label.chk{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:16px;line-height:1.5;margin:0;padding:11px 2px;cursor:pointer}
+label.chk input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--herb);flex:none;padding:0;cursor:pointer}
+ul.checks li.done span{text-decoration:line-through;color:var(--muted)}
+.steps{display:grid;gap:12px}
+button.step{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;line-height:1.6;font-weight:400;font-size:16px;transition:opacity .15s ease}
+button.step:hover{border-color:var(--herb)}
+button.step.done{opacity:.5}
+button.step.done .stxt{text-decoration:line-through}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--herb);color:var(--herb-ink);display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.stxt{flex:1;min-width:0;overflow-wrap:anywhere}
+.stxt .meta{margin-top:4px}
+.notes{white-space:pre-wrap;line-height:1.65;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
+.record{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.record .fact{border:1px solid var(--line);border-radius:14px}
+
+/* Cooking sessions */
+.cook-form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.cook-form input[type="datetime-local"]{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.pv{display:grid;gap:6px;margin:0}
+.pv img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block}
+.session{margin-bottom:20px}
+.session-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+.session-head strong{font-weight:600}
+.cooked{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cooked-item{margin:0;display:grid;gap:6px}
+button.cooked-btn{padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--chip);aspect-ratio:1/1;width:100%;cursor:zoom-in;display:block}
+button.cooked-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.cooked-item figcaption{display:flex;justify-content:flex-end}
+.comments{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.comment{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.ctext{white-space:pre-wrap;margin-top:6px;overflow-wrap:anywhere}
+.composer textarea{min-height:90px}
+
+/* Forms */
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+input.txt,input[type="search"],input[type="text"],textarea{font:inherit;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;align-items:center}
+
+.dup-card{background:var(--surface);color:var(--ink);border-radius:18px;padding:20px;max-width:440px;width:100%;display:grid;gap:8px;cursor:default}
+.dup-card h2{font-family:var(--display);font-size:22px;margin:0 0 4px;font-weight:600}
+.dup-card p{margin:0 0 8px}
+.dup-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.dup-card .row{margin:12px 0 0}
+
+/* Lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.lb-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:51}
+
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 8px 22px rgba(0,0,0,.22);padding:14px 22px;z-index:4}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center;z-index:60}
+#toast.on{opacity:1}
+
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important}
+  *{color:#000!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
+  .num{background:#000!important;color:#fff!important}
+  .top,#status,#fab,#toast,.lb,.toolbar,.no-print,.cook-form,.composer,.menu-actions,.search,.tabs,.scale-note{display:none!important}
+  button{display:none!important}
+  button.step{display:flex!important;border:1px solid #999!important}
+  .wrap{max-width:none;padding-left:0;padding-right:0}
+  main.wrap{padding-bottom:0}
+  .sheet{display:block!important}
+  .photo-col{position:static!important}
+  .frame{aspect-ratio:auto!important;display:block!important}
+  .frame img{width:auto;height:auto;max-width:100%;max-height:95mm;object-fit:contain}
+  section.block{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand-row"><img class="logo" id="logo" alt=""><div class="brand" id="title">Menu Resipi</div></div><div class="top-actions" id="topActions"></div></div></header>
+<div class="wrap"><div id="status"></div></div>
+<main class="wrap" id="app"></main>
+<button id="fab" class="fab hidden"></button>
+<input type="file" id="file" accept="image/*" class="hidden">
+<input type="file" id="bulk" accept="image/*" multiple class="hidden">
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// ---------- Firebase (config from your Firebase console) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyD2IwD6T4RVc2ju35HpYX1i5fEpmoBhAdo",
+  authDomain: "recipe-24b58.firebaseapp.com",
+  projectId: "recipe-24b58",
+  storageBucket: "recipe-24b58.firebasestorage.app",
+  messagingSenderId: "375462095062",
+  appId: "1:375462095062:web:0243086043ee7d3a1f8177"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+const LOGO = 'logo.jpg';
+
+// ---------- language (Bahasa Melayu / English) ----------
+const I18N = {
+  ms: {
+    appName: 'Menu Resipi', recipeTitle: 'Resipi', switchLang: 'English', install: 'Pasang aplikasi', installed: 'Aplikasi dipasang',
+    installIos: 'Di iPhone: tekan Kongsi, kemudian “Add to Home Screen”.', signOut: 'Log keluar', signIn: 'Log masuk dengan Google',
+    loginIntro: 'Log masuk untuk lihat dan urus resipi.', notAllowed: 'Akaun ini tiada kebenaran. Hubungi pentadbir.', authFail: 'Log masuk gagal. Cuba lagi.',
+    addRecipe: '+ Tambah resipi', addNoPhoto: 'Tambah tanpa gambar', bulkUpload: 'Muat naik banyak gambar', searchPh: 'Cari resipi atau bahan',
+    tabCard: 'Kad', tabList: 'Senarai ({0})', viewOnly: 'Mod lihat sahaja. Anda boleh baca resipi tetapi tidak boleh tambah atau ubah.',
+    loading: 'Memuatkan resipi…', emptyNone: 'Tiada resipi lagi. Tekan “+ Tambah resipi” dan pilih gambar untuk mula.', emptyNoneRO: 'Tiada resipi lagi.',
+    noMatch: 'Tiada resipi yang sepadan.', noTitle: 'Tiada tajuk', noPhoto: 'Tiada gambar', backAll: '← Semua resipi', print: 'Cetak',
+    changePhoto: 'Tukar gambar', addPhoto: 'Tambah gambar', edit: 'Sunting', del: 'Padam', delAgain: 'Tekan sekali lagi untuk padam', tapAgain: 'Tekan sekali lagi',
+    untitledRecipe: 'Resipi tanpa tajuk', servingsLbl: 'Hidangan', timeLbl: 'Masa', ingLbl: 'Bahan', stepsLbl: 'Langkah',
+    servingN: '{0} hidangan', decServ: 'Kurangkan hidangan', incServ: 'Tambah hidangan', scaleNote: 'Kuantiti diubah daripada {0}. Resipi asal ada dalam Rekod di bawah.',
+    ingReady: '{0} daripada {1} siap', copyList: 'Salin senarai', clearTicks: 'Kosongkan tanda', copied: 'Bahan disalin', copyNo: 'Salin tidak dibenarkan di sini. Pilih senarai untuk salin.',
+    copyNA: 'Salin tidak tersedia di sini.', noIng: 'Tiada bahan disenaraikan', noSteps: 'Tiada langkah disenaraikan', approxMin: 'Kira-kira {0} minit',
+    noPhotoYet: 'Belum ada gambar', tapZoom: 'Tekan untuk besarkan', tapZoomCap: 'Tekan gambar untuk besarkan',
+    notesT: 'Nota', methodT: 'Cara memasak', cookedT: 'Sudah masak', addSession: 'Tambah sesi masakan',
+    noCooked: 'Tiada gambar masakan lagi. Sudah siap masak? Tekan “Tambah sesi masakan”.', cookDt: 'Tarikh dan masa masak',
+    photosMulti: 'Gambar (boleh pilih banyak)', noteOpt: 'Nota (pilihan)', notePh: 'cth. Kurang garam sedikit', saveN: 'Simpan {0} gambar', save: 'Simpan',
+    cancel: 'Batal', remove: 'Buang', pickTime: 'Sila pilih tarikh dan masa', savingN: 'Menyimpan {0} daripada {1}…', savedN: '{0} gambar masakan disimpan',
+    processing: 'Memproses gambar…', oneFail: 'Satu gambar tidak dapat dibaca', viewCooked: 'Lihat gambar masakan', loadCookedErr: 'Tidak dapat memuatkan gambar masakan',
+    commentsT: 'Komen', noComments: 'Tiada komen lagi.', writeComment: 'Tulis komen…', sendComment: 'Hantar komen', writeFirst: 'Tulis komen dahulu',
+    loadCommentsErr: 'Tidak dapat memuatkan komen', recordT: 'Rekod', origServ: 'Hidangan asal', origTime: 'Masa asal', addedOn: 'Ditambah', lastUpd: 'Kemas kini terakhir',
+    nameLbl: 'Nama resipi', namePh: 'cth. Nasi Lemak', servPh: 'cth. 4 hidangan', timePh: 'cth. 30 minit', ingLblLong: 'Bahan (satu setiap baris)', stepsLblLong: 'Langkah (satu setiap baris)',
+    needName: 'Sila masukkan nama resipi', saved: 'Disimpan', emptyDropped: 'Resipi kosong dibuang', deleted: 'Resipi dipadam',
+    saveErr: 'Tidak dapat simpan. Sila cuba lagi.', quota: 'Storan penuh. Padam beberapa resipi dahulu.', tooBig: 'Gambar terlalu besar untuk disimpan. Cuba gambar yang lebih kecil.',
+    permErr: 'Tidak dapat simpan. Anda mungkin tiada akses untuk mengedit.', photoErr: 'Gambar tidak dapat dibaca. Cuba gambar lain.',
+    dupT: 'Resipi sudah wujud', dupMsg: '“{0}” sudah ada dalam menu. Gantikan resipi lama, atau tukar nama resipi baharu?', newName: 'Nama baharu (jika tukar nama)',
+    replace: 'Gantikan', rename: 'Tukar nama', skip: 'Langkau', needNewName: 'Sila masukkan nama baharu',
+    uploading: 'Memuat naik {0} daripada {1}…', bulkDone: '{0} resipi ditambah. Semak nama dan lengkapkan butiran setiap resipi.', bulkNone: 'Tiada gambar yang berjaya dimuat naik.',
+    close: '✕ Tutup', connecting: 'Masih menyambung ke resipi yang disimpan…', loadErr: 'Tidak dapat memuatkan resipi: {0}'
+  },
+  en: {
+    appName: 'Recipe Menu', recipeTitle: 'Recipe', switchLang: 'Bahasa Melayu', install: 'Install app', installed: 'App installed',
+    installIos: 'On iPhone: tap Share, then “Add to Home Screen”.', signOut: 'Sign out', signIn: 'Sign in with Google',
+    loginIntro: 'Sign in to view and manage recipes.', notAllowed: 'This account is not allowed. Contact the admin.', authFail: 'Sign-in failed. Try again.',
+    addRecipe: '+ Add recipe', addNoPhoto: 'Add without photo', bulkUpload: 'Upload many photos', searchPh: 'Search recipes or ingredients',
+    tabCard: 'Cards', tabList: 'List ({0})', viewOnly: 'View-only mode. You can read recipes but not add or change them.',
+    loading: 'Loading recipes…', emptyNone: 'No recipes yet. Tap “+ Add recipe” and choose a photo to start.', emptyNoneRO: 'No recipes yet.',
+    noMatch: 'No matching recipes.', noTitle: 'Untitled', noPhoto: 'No photo', backAll: '← All recipes', print: 'Print',
+    changePhoto: 'Change photo', addPhoto: 'Add photo', edit: 'Edit', del: 'Delete', delAgain: 'Tap again to delete', tapAgain: 'Tap again',
+    untitledRecipe: 'Untitled recipe', servingsLbl: 'Serves', timeLbl: 'Time', ingLbl: 'Ingredients', stepsLbl: 'Steps',
+    servingN: '{0} servings', decServ: 'Decrease servings', incServ: 'Increase servings', scaleNote: 'Amounts changed from {0}. The original is in the Record below.',
+    ingReady: '{0} of {1} ready', copyList: 'Copy list', clearTicks: 'Clear ticks', copied: 'Ingredients copied', copyNo: 'Copy is not allowed here. Select the list to copy.',
+    copyNA: 'Copy is not available here.', noIng: 'No ingredients listed', noSteps: 'No steps listed', approxMin: 'About {0} min',
+    noPhotoYet: 'No photo yet', tapZoom: 'Tap to enlarge', tapZoomCap: 'Tap the photo to enlarge',
+    notesT: 'Notes', methodT: 'Method', cookedT: 'Cooked', addSession: 'Add cooking session',
+    noCooked: 'No cooked photos yet. Finished cooking? Tap “Add cooking session”.', cookDt: 'Cooking date and time',
+    photosMulti: 'Photos (you can pick several)', noteOpt: 'Note (optional)', notePh: 'e.g. Less salt', saveN: 'Save {0} photos', save: 'Save',
+    cancel: 'Cancel', remove: 'Remove', pickTime: 'Please choose a date and time', savingN: 'Saving {0} of {1}…', savedN: '{0} cooked photos saved',
+    processing: 'Processing photos…', oneFail: 'One photo could not be read', viewCooked: 'View cooked photo', loadCookedErr: 'Could not load cooked photos',
+    commentsT: 'Comments', noComments: 'No comments yet.', writeComment: 'Write a comment…', sendComment: 'Send comment', writeFirst: 'Write a comment first',
+    loadCommentsErr: 'Could not load comments', recordT: 'Record', origServ: 'Original serving', origTime: 'Original time', addedOn: 'Added', lastUpd: 'Last updated',
+    nameLbl: 'Recipe name', namePh: 'e.g. Nasi Lemak', servPh: 'e.g. 4 servings', timePh: 'e.g. 30 min', ingLblLong: 'Ingredients (one per line)', stepsLblLong: 'Steps (one per line)',
+    needName: 'Please enter a recipe name', saved: 'Saved', emptyDropped: 'Empty recipe discarded', deleted: 'Recipe deleted',
+    saveErr: 'Could not save. Please try again.', quota: 'Storage full. Delete some recipes first.', tooBig: 'Photo is too large to save. Try a smaller photo.',
+    permErr: 'Could not save. You may not have permission to edit.', photoErr: 'Photo could not be read. Try another photo.',
+    dupT: 'Recipe already exists', dupMsg: '“{0}” is already in the menu. Replace the old recipe, or rename the new one?', newName: 'New name (if renaming)',
+    replace: 'Replace', rename: 'Rename', skip: 'Skip', needNewName: 'Please enter a new name',
+    uploading: 'Uploading {0} of {1}…', bulkDone: '{0} recipes added. Check each name and complete the details.', bulkNone: 'No photos were uploaded.',
+    close: '✕ Close', connecting: 'Still connecting to saved recipes…', loadErr: 'Could not load recipes: {0}'
+  }
+};
+let lang = 'ms';
+try { lang = localStorage.getItem('rm-lang') === 'en' ? 'en' : 'ms'; } catch (e) { /* default */ }
+function t(k, ...a) {
+  const s = (I18N[lang] && I18N[lang][k]) ?? I18N.ms[k] ?? k;
+  return s.replace(/\{(\d)\}/g, (m, i) => (a[i] ?? ''));
+}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('rm-lang', l); } catch (e) { /* ignore */ }
+  document.documentElement.lang = l;
+  applyStatic();
+  render();
+}
+function applyStatic() {
+  document.title = t('appName');
+  $('#logo').src = LOGO;
+  $('#fab').textContent = t('addRecipe');
+}
+
+// ---------- state ----------
+const $ = s => document.querySelector(s);
+const app = $('#app'), fileIn = $('#file'), bulkIn = $('#bulk'), fab = $('#fab');
+let user = null, authReady = false, recipes = [], loaded = false, recipesUnsub = null;
+let state = { layout: 'grid', view: 'list', id: null, editing: false, draft: null, q: '', confirmDel: false, confirmKey: null, focusName: false, busy: false, cookForm: null, authError: '' };
+let fileMode = null, gridEl = null, installEvt = null, watched = null, unsubs = [];
+const scales = {}, ticks = {}, extras = {}, commentDraft = {};
+
+// ---------- helpers ----------
+function el(tag, props = {}, kids = []) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'on') for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else if (k === 'cls') n.className = v;
+    else if (k === 'value') n.value = v;
+    else if (k === 'disabled') n.disabled = true;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(kids)) {
+    if (c == null || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+function toast(msg) {
+  const tEl = $('#toast');
+  tEl.textContent = msg;
+  tEl.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => tEl.classList.remove('on'), 3000);
+}
+function setStatus(m) { $('#status').textContent = m || ''; }
+function safePhoto(p) { return (typeof p === 'string' && p.startsWith('data:image/')) ? p : ''; }
+function lines(s) { return s.split('\n').map(x => x.trim()).filter(Boolean); }
+function newId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function find(id) { return recipes.find(r => r.id === id); }
+function upsert(r) { const i = recipes.findIndex(x => x.id === r.id); if (i >= 0) recipes[i] = r; else recipes.push(r); }
+function metaText(r) { return [r.servings, r.time].filter(Boolean).join(' · '); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+const locale = () => (lang === 'en' ? 'en-GB' : 'ms-MY');
+function fmtDate(ts) {
+  if (!ts) return '—';
+  try { return new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return '—'; }
+}
+function fmtDateTime(ts) {
+  if (!ts) return '—';
+  try { return new Date(ts).toLocaleString(locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; }
+}
+function nowLocal() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+function errMsg(e) {
+  if (e && e.code === 'resource-exhausted') return t('quota');
+  if (e && e.code === 'permission-denied') return t('permErr');
+  if (e && /size|large|bytes|1 ?MiB/i.test(String(e.message))) return t('tooBig');
+  return t('saveErr');
+}
+function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function nameFromFile(n) { return n.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+// ---------- servings and amounts ----------
+function baseServings(r) {
+  const m = String(r.servings || '').match(/\d+(?:\.\d+)?/);
+  const n = m ? parseFloat(m[0]) : 0;
+  return n > 0 ? n : null;
+}
+function parseAmt(s) {
+  let m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (m) return +m[1] + (+m[2] / +m[3]);
+  m = s.match(/^(\d+)\/(\d+)$/);
+  if (m) return +m[1] / +m[2];
+  const v = parseFloat(s.replace(',', '.'));
+  return isNaN(v) ? null : v;
+}
+function fmtAmt(n) {
+  const r = Math.round(n * 4) / 4;
+  const whole = Math.floor(r), frac = Math.round((r - whole) * 4);
+  const fr = { 1: '¼', 2: '½', 3: '¾' }[frac] || '';
+  if (!whole && !fr) return '0';
+  return (whole ? String(whole) : '') + (fr ? (whole ? ' ' : '') + fr : '');
+}
+function scaleLine(s, f) {
+  if (f === 1) return s;
+  const m = s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?)/);
+  if (!m) return s;
+  const v = parseAmt(m[1]);
+  if (v == null) return s;
+  return fmtAmt(v * f) + s.slice(m[1].length);
+}
+function minutesIn(txt) {
+  const m = String(txt || '').match(/(\d+)\s*(?:min|mins|minutes?|minit|menit)\b/i);
+  return m ? +m[1] : 0;
+}
+function tickFor(id) { return ticks[id] || (ticks[id] = { ing: {}, step: {} }); }
+
+// ---------- photos ----------
+function resizeImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const s = Math.min(1, 640 / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s));
+        c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.65));
+      } catch (e) { reject(e); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+
+// ---------- storage (Firestore) ----------
+async function persist(r) {
+  const body = { ...r };
+  delete body.id;
+  body.updatedAt = Date.now();
+  upsert({ ...body, id: r.id });
+  try {
+    await setDoc(doc(db, 'recipes', r.id), body);
+    return true;
+  } catch (e) {
+    toast(errMsg(e));
+    return false;
+  }
+}
+async function removeRecipe(id) {
+  recipes = recipes.filter(r => r.id !== id);
+  try { await deleteDoc(doc(db, 'recipes', id)); }
+  catch (e) { toast(errMsg(e)); }
+}
+
+function startRecipes() {
+  if (recipesUnsub) return;
+  loaded = false;
+  const timer = setTimeout(() => setStatus(t('connecting')), 10000);
+  recipesUnsub = onSnapshot(collection(db, 'recipes'), snap => {
+    clearTimeout(timer);
+    loaded = true;
+    state.authError = '';
+    setStatus('');
+    recipes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    if (!(state.view === 'detail' && state.editing)) render();
+  }, err => {
+    clearTimeout(timer);
+    loaded = true;
+    recipesUnsub = null;
+    if (err.code === 'permission-denied') state.authError = 'notAllowed';
+    else setStatus(t('loadErr', err.message || err.code));
+    render();
+  });
+}
+function stopRecipes() {
+  if (recipesUnsub) recipesUnsub();
+  recipesUnsub = null;
+  recipes = [];
+  loaded = false;
+  unwatchRecipe();
+}
+
+// ---------- sign-in ----------
+onAuthStateChanged(auth, u => {
+  user = u;
+  authReady = true;
+  if (u) startRecipes(); else stopRecipes();
+  render();
+});
+getRedirectResult(auth).catch(() => {});
+async function signIn() {
+  const provider = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await signInWithRedirect(auth, provider); } catch (err) { toast(t('authFail')); }
+    } else if (e.code !== 'auth/popup-closed-by-user') toast(t('authFail'));
+  }
+}
+
+// ---------- install (PWA) ----------
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderTop(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast(t('installed')); renderTop(); });
+async function installApp() {
+  if (installEvt) {
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) { /* ignore */ }
+    installEvt = null;
+    renderTop();
+  } else if (isIOS()) {
+    toast(t('installIos'));
+  }
+}
+function showInstallBtn() { return !isStandalone() && (installEvt || isIOS()); }
+
+// ---------- navigation ----------
+function openRecipe(id, editing = false) {
+  const r = find(id);
+  state.view = 'detail';
+  state.id = id;
+  state.editing = !!(editing && r);
+  state.draft = state.editing ? clone(r) : null;
+  state.confirmDel = false;
+  state.cookForm = null;
+  window.scrollTo(0, 0);
+  watchRecipe(id);
+  render();
+}
+function goList() {
+  unwatchRecipe();
+  state.view = 'list';
+  state.id = null;
+  state.editing = false;
+  state.draft = null;
+  state.confirmDel = false;
+  state.cookForm = null;
+  render();
+}
+function pickPhoto(type, id) {
+  fileMode = type === 'new' ? { type: 'new' } : { type: 'photo', id };
+  fileIn.click();
+}
+function setLayout(m) { state.layout = m; render(); }
+
+// Add a new recipe with a photo, then open the details form
+async function addNew(photo) {
+  const r = { id: newId(), name: '', photo: photo || '', servings: '', time: '', ingredients: [], steps: [], notes: '', createdAt: Date.now() };
+  if (!(await persist(r))) return;
+  state.focusName = true;
+  openRecipe(r.id, true);
+}
+
+// Several photos at once: one recipe per photo, named from the file name
+async function bulkAdd(files) {
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    setStatus(t('uploading', i + 1, files.length));
+    try {
+      const url = await resizeImage(files[i]);
+      const r = { id: newId(), name: nameFromFile(files[i].name), photo: url, servings: '', time: '', ingredients: [], steps: [], notes: '', createdAt: Date.now() };
+      if (await persist(r)) {
+        if (await resolveDuplicate(r)) ok++;
+      }
+    } catch (e) { /* skip a file that cannot be read */ }
+  }
+  setStatus('');
+  toast(ok ? t('bulkDone', ok) : t('bulkNone'));
+  if (state.view === 'list') render();
+}
+
+// Duplicate-name dialog: replace, rename or skip
+function askDuplicate(name, photo) {
+  return new Promise(resolve => {
+    const input = el('input', { id: 'dup-name', type: 'text', value: name + ' (2)', 'aria-label': t('newName') });
+    const done = v => { ov.remove(); resolve(v); };
+    const ov = el('div', { id: 'dup', cls: 'lb' }, [
+      el('div', { cls: 'dup-card', role: 'dialog', 'aria-modal': 'true' }, [
+        el('h2', {}, t('dupT')),
+        el('p', { cls: 'meta' }, t('dupMsg', name)),
+        photo ? el('img', { cls: 'dup-img', src: photo, alt: '' }) : null,
+        el('label', { cls: 'f', for: 'dup-name' }, t('newName')),
+        input,
+        el('div', { cls: 'row' }, [
+          el('button', { on: { click: () => done({ action: 'replace' }) } }, t('replace')),
+          el('button', { cls: 'ghost', on: { click: () => {
+            const n = input.value.trim();
+            if (!n) { toast(t('needNewName')); return; }
+            done({ action: 'rename', name: n });
+          } } }, t('rename')),
+          el('button', { cls: 'ghost', on: { click: () => done({ action: 'skip' }) } }, t('skip'))
+        ])
+      ])
+    ]);
+    document.body.append(ov);
+    input.focus();
+  });
+}
+
+// Returns true when the recipe is kept, false when skipped
+async function resolveDuplicate(r) {
+  for (;;) {
+    const key = (r.name || '').trim().toLowerCase();
+    const dup = key && recipes.find(x => x.id !== r.id && (x.name || '').trim().toLowerCase() === key);
+    if (!dup) return true;
+    const choice = await askDuplicate(r.name.trim(), r.photo);
+    if (choice.action === 'replace') {
+      await persist({ ...r, id: dup.id, createdAt: dup.createdAt || r.createdAt });
+      await removeRecipe(r.id);
+      return true;
+    }
+    if (choice.action === 'rename') {
+      r.name = choice.name;
+      await persist(r);
+      continue;
+    }
+    await removeRecipe(r.id);
+    return false;
+  }
+}
+
+async function setPhoto(id, url) {
+  if (state.editing && state.id === id) {
+    state.draft.photo = url;
+    render();
+    return;
+  }
+  const r = find(id);
+  if (!r) return;
+  if (!(await persist({ ...r, photo: url }))) return;
+  openRecipe(id, true);
+}
+
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files && fileIn.files[0];
+  const mode = fileMode;
+  fileIn.value = '';
+  fileMode = null;
+  if (!f || !mode) return;
+  setStatus(t('processing'));
+  let url;
+  try { url = await resizeImage(f); }
+  catch (e) { setStatus(''); toast(t('photoErr')); return; }
+  setStatus('');
+  if (mode.type === 'new') await addNew(url);
+  else await setPhoto(mode.id, url);
+});
+bulkIn.addEventListener('change', () => {
+  const files = Array.from(bulkIn.files || []);
+  bulkIn.value = '';
+  if (files.length) bulkAdd(files);
+});
+
+// ---------- cooking sessions and comments (saved per recipe) ----------
+function extrasFor(id) { return extras[id] || (extras[id] = { photos: [], comments: [] }); }
+
+function watchRecipe(id) {
+  if (watched === id) return;
+  unwatchRecipe();
+  watched = id;
+  extrasFor(id);
+  const rerender = () => { if (state.view === 'detail' && state.id === id && !state.editing) render(); };
+  const sorted = snap => snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0));
+  unsubs.push(onSnapshot(collection(db, 'recipes', id, 'photos'), snap => { extrasFor(id).photos = sorted(snap); rerender(); },
+    () => toast(t('loadCookedErr'))));
+  unsubs.push(onSnapshot(collection(db, 'recipes', id, 'comments'), snap => { extrasFor(id).comments = sorted(snap); rerender(); },
+    () => toast(t('loadCommentsErr'))));
+}
+function unwatchRecipe() {
+  for (const u of unsubs) { try { u(); } catch (e) { /* already closed */ } }
+  unsubs = [];
+  watched = null;
+}
+
+function openCookForm(id) {
+  state.cookForm = { id, at: nowLocal(), photos: [], note: '', busy: false };
+  render();
+}
+function closeCookForm() { state.cookForm = null; render(); }
+
+async function saveCookForm(id) {
+  const cf = state.cookForm;
+  if (!cf || cf.busy || cf.id !== id) return;
+  const ts = new Date(cf.at).getTime();
+  if (isNaN(ts)) { toast(t('pickTime')); return; }
+  cf.busy = true;
+  render();
+  const note = cf.note.trim();
+  const total = cf.photos.length;
+  let saved = 0;
+  for (const p of cf.photos) {
+    const item = { photo: p, at: ts, note };
+    try {
+      await setDoc(doc(db, 'recipes', id, 'photos', newId()), item);
+      saved++;
+      setStatus(t('savingN', saved, total));
+    } catch (e) { toast(errMsg(e)); break; }
+  }
+  setStatus('');
+  cf.busy = false;
+  if (saved === total) {
+    if (state.cookForm === cf) state.cookForm = null;
+    toast(t('savedN', saved));
+  } else {
+    cf.photos = cf.photos.slice(saved);
+  }
+  render();
+}
+
+function cookFormEl(r) {
+  const cf = state.cookForm;
+  const picker = el('input', { type: 'file', id: 'cf-photos', accept: 'image/*', multiple: true, on: { change: async e => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length || state.cookForm !== cf) return;
+    setStatus(t('processing'));
+    for (const f of files) {
+      try {
+        const url = await resizeImage(f);
+        if (state.cookForm === cf) cf.photos.push(url);
+      } catch (err) { toast(t('oneFail')); }
+    }
+    setStatus('');
+    render();
+  } } });
+  const thumbs = cf.photos.length
+    ? el('div', { cls: 'pv-grid' }, cf.photos.map((p, i) => el('div', { cls: 'pv' }, [
+        el('img', { src: p, alt: '' }),
+        el('button', { cls: 'ghost sm', on: { click: () => { cf.photos.splice(i, 1); render(); } } }, t('remove'))
+      ])))
+    : null;
+  const saveBtn = el('button', { disabled: cf.busy || !cf.photos.length, on: { click: () => saveCookForm(r.id) } },
+    cf.photos.length ? t('saveN', cf.photos.length) : t('save'));
+  return el('div', { cls: 'cook-form' }, [
+    el('label', { cls: 'f', for: 'cf-at' }, t('cookDt')),
+    el('input', { id: 'cf-at', type: 'datetime-local', value: cf.at, on: { input: e => { cf.at = e.target.value; } } }),
+    el('label', { cls: 'f', for: 'cf-photos' }, t('photosMulti')),
+    picker,
+    thumbs,
+    el('label', { cls: 'f', for: 'cf-note' }, t('noteOpt')),
+    el('textarea', { id: 'cf-note', placeholder: t('notePh'), value: cf.note, on: { input: e => { cf.note = e.target.value; } } }),
+    el('div', { cls: 'row' }, [saveBtn, el('button', { cls: 'ghost', on: { click: closeCookForm } }, t('cancel'))])
+  ]);
+}
+
+async function removeCooked(id, pid) {
+  try { await deleteDoc(doc(db, 'recipes', id, 'photos', pid)); }
+  catch (e) { toast(errMsg(e)); }
+}
+
+async function postComment(id) {
+  const text = (commentDraft[id] || '').trim();
+  if (!text) { toast(t('writeFirst')); return; }
+  const item = { text: text.slice(0, 1000), at: Date.now() };
+  try {
+    await setDoc(doc(db, 'recipes', id, 'comments', newId()), item);
+    commentDraft[id] = '';
+    render();
+  } catch (e) { toast(errMsg(e)); }
+}
+
+async function removeComment(id, cid) {
+  try { await deleteDoc(doc(db, 'recipes', id, 'comments', cid)); }
+  catch (e) { toast(errMsg(e)); }
+}
+
+function twoTapBtn(key, label, action) {
+  const armed = state.confirmKey === key;
+  return el('button', { cls: armed ? 'danger sm' : 'ghost sm', on: { click: () => {
+    if (!armed) {
+      state.confirmKey = key;
+      render();
+      setTimeout(() => { if (state.confirmKey === key) { state.confirmKey = null; render(); } }, 4000);
+    } else {
+      state.confirmKey = null;
+      action();
+    }
+  } } }, armed ? t('tapAgain') : label);
+}
+
+// ---------- photo viewer ----------
+function openLightbox(src, alt) {
+  if (!src || $('#lb')) return;
+  const close = () => { const lb = $('#lb'); if (lb) lb.remove(); };
+  const lb = el('div', { id: 'lb', cls: 'lb', on: { click: close } }, [
+    el('img', { src, alt: alt || '' }),
+    el('button', { cls: 'ghost lb-x', on: { click: e => { e.stopPropagation(); close(); } } }, t('close'))
+  ]);
+  document.body.append(lb);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const lb = $('#lb'); if (lb) lb.remove(); }
+});
+
+// ---------- editing ----------
+async function saveEdit() {
+  if (state.busy) return;
+  const d = state.draft;
+  d.name = (d.name || '').trim();
+  if (!d.name) { toast(t('needName')); const f = $('#f-name'); if (f) f.focus(); return; }
+  state.busy = true;
+  const ok = await persist(d);
+  state.busy = false;
+  if (ok) {
+    state.editing = false;
+    state.draft = null;
+    toast(t('saved'));
+    render();
+  }
+}
+async function cancelEdit() {
+  const r = find(state.id);
+  if (r && !(r.name || '').trim()) {
+    await removeRecipe(r.id);
+    toast(t('emptyDropped'));
+    goList();
+    return;
+  }
+  state.editing = false;
+  state.draft = null;
+  render();
+}
+async function deleteCurrent() {
+  if (!state.confirmDel) {
+    state.confirmDel = true;
+    render();
+    setTimeout(() => { if (state.confirmDel) { state.confirmDel = false; if (state.view === 'detail') render(); } }, 4000);
+    return;
+  }
+  const id = state.id;
+  await removeRecipe(id);
+  toast(t('deleted'));
+  goList();
+}
+
+// ---------- views ----------
+function listView() {
+  gridEl = el('div', {});
+  const search = el('input', { type: 'search', placeholder: t('searchPh'), 'aria-label': t('searchPh'), value: state.q,
+    on: { input: e => { state.q = e.target.value; fillGrid(); } } });
+  const kids = [el('div', { cls: 'search' }, [search])];
+  kids.push(el('div', { cls: 'menu-actions' }, [
+    el('button', { cls: 'ghost', on: { click: () => addNew('') } }, t('addNoPhoto')),
+    el('button', { cls: 'ghost', on: { click: () => bulkIn.click() } }, t('bulkUpload'))
+  ]));
+  kids.push(el('div', { cls: 'tabs', role: 'group', 'aria-label': 'View' }, [
+    el('button', { cls: state.layout === 'grid' ? 'on' : '', 'aria-pressed': String(state.layout === 'grid'), on: { click: () => setLayout('grid') } }, t('tabCard')),
+    el('button', { cls: state.layout === 'list' ? 'on' : '', 'aria-pressed': String(state.layout === 'list'), on: { click: () => setLayout('list') } }, t('tabList', recipes.length))
+  ]));
+  kids.push(gridEl);
+  fillGrid();
+  return el('div', {}, kids);
+}
+
+function fillGrid() {
+  if (!gridEl) return;
+  gridEl.replaceChildren();
+  if (!loaded) { gridEl.append(el('div', { cls: 'empty' }, t('loading'))); return; }
+  const q = state.q.trim().toLowerCase();
+  const items = recipes
+    .filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.ingredients || []).join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || '', lang === 'en' ? 'en' : 'ms'));
+  if (!items.length) {
+    if (!recipes.length) gridEl.append(el('img', { cls: 'empty-logo', src: LOGO, alt: '' }));
+    gridEl.append(el('div', { cls: 'empty' }, recipes.length ? t('noMatch') : t('emptyNone')));
+    return;
+  }
+  const asList = state.layout === 'list';
+  const grid = el('div', { cls: asList ? 'rows' : 'grid' });
+  for (const r of items) {
+    const p = safePhoto(r.photo);
+    if (asList) {
+      grid.append(el('button', { cls: 'lrow', on: { click: () => openRecipe(r.id, false) } }, [
+        p ? el('img', { cls: 'lrow-img', src: p, alt: '' }) : el('div', { cls: 'lrow-img' }),
+        el('div', { cls: 'lrow-t' }, [
+          el('div', { cls: 'lrow-n' }, r.name || t('noTitle')),
+          el('div', { cls: 'meta' }, metaText(r) || ' ')
+        ])
+      ]));
+      continue;
+    }
+    grid.append(el('button', { cls: 'card', on: { click: () => openRecipe(r.id, false) } }, [
+      el('div', { cls: 'thumb' }, p ? [el('img', { src: p, alt: '' })] : [t('noPhoto')]),
+      el('div', { cls: 'card-t' }, [
+        el('div', { cls: 'card-n' }, r.name || t('noTitle')),
+        el('div', { cls: 'meta' }, metaText(r) || ' ')
+      ])
+    ]));
+  }
+  gridEl.append(grid);
+}
+
+function fact(k, v) { return el('div', { cls: 'fact' }, [el('dt', {}, k), el('dd', {}, v || '—')]); }
+function section(title, head, body) {
+  return el('section', { cls: 'block' }, [el('div', { cls: 'block-head' }, [el('h2', {}, title), head || null]), body]);
+}
+
+function cookedSection(r) {
+  const ex = extrasFor(r.id);
+  const photos = ex.photos.filter(ph => safePhoto(ph.photo));
+  const formOpen = !!(state.cookForm && state.cookForm.id === r.id);
+  const addBtn = !formOpen ? el('button', { cls: 'ghost sm', on: { click: () => openCookForm(r.id) } }, t('addSession')) : null;
+  const form = formOpen ? cookFormEl(r) : null;
+  const groups = new Map();
+  for (const ph of photos) {
+    const key = ph.at || 0;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(ph);
+  }
+  const keys = Array.from(groups.keys()).sort((a, b) => b - a);
+  const body = keys.length
+    ? el('div', {}, keys.map(key => {
+        const items = groups.get(key);
+        const note = (items.find(x => x.note) || {}).note;
+        return el('div', { cls: 'session' }, [
+          el('div', { cls: 'session-head' }, [el('strong', {}, fmtDateTime(key)), note ? el('span', { cls: 'meta' }, note) : null]),
+          el('div', { cls: 'cooked' }, items.map(ph => el('figure', { cls: 'cooked-item' }, [
+            el('button', { cls: 'cooked-btn', 'aria-label': t('viewCooked'), on: { click: () => openLightbox(safePhoto(ph.photo), r.name) } },
+              [el('img', { src: safePhoto(ph.photo), alt: '' })]),
+            el('figcaption', {}, [twoTapBtn('ph-' + ph.id, t('remove'), () => removeCooked(r.id, ph.id))])
+          ])))
+        ]);
+      }))
+    : el('p', { cls: 'muted' }, t('noCooked'));
+  return el('div', { cls: 'no-print' }, [section(t('cookedT'), addBtn, el('div', {}, [form, body]))]);
+}
+
+function commentsSection(r) {
+  const ex = extrasFor(r.id);
+  const list = ex.comments.length
+    ? el('ul', { cls: 'comments' }, ex.comments.map(c => el('li', { cls: 'comment' }, [
+        el('div', { cls: 'cmeta' }, [el('span', {}, fmtDateTime(c.at)), twoTapBtn('c-' + c.id, t('del'), () => removeComment(r.id, c.id))]),
+        el('div', { cls: 'ctext' }, c.text)
+      ])))
+    : el('p', { cls: 'muted' }, t('noComments'));
+  const composer = el('div', { cls: 'composer' }, [
+    el('textarea', { placeholder: t('writeComment'), 'aria-label': t('writeComment'), value: commentDraft[r.id] || '',
+      on: { input: e => { commentDraft[r.id] = e.target.value; } } }),
+    el('div', { cls: 'row' }, [el('button', { on: { click: () => postComment(r.id) } }, t('sendComment'))])
+  ]);
+  return el('div', { cls: 'no-print' }, [section(t('commentsT'), el('span', { cls: 'meta' }, String(ex.comments.length)), el('div', {}, [list, composer]))]);
+}
+
+function detailView() {
+  const r = find(state.id);
+  const p = safePhoto(r.photo);
+  const base = baseServings(r);
+  const tk = tickFor(r.id);
+  const sc = base ? (scales[r.id] ?? base) : null;
+  const f = base ? sc / base : 1;
+  const ing = r.ingredients || [], steps = r.steps || [];
+  const readyCount = () => Object.keys(tk.ing).filter(k => tk.ing[k]).length;
+  const readyText = () => t('ingReady', readyCount(), ing.length);
+
+  const scalerEl = base ? el('span', { cls: 'scaler' }, [
+    el('button', { cls: 'ghost sm', 'aria-label': t('decServ'), on: { click: () => { scales[r.id] = Math.max(1, sc - 1); render(); } } }, '−'),
+    el('span', { cls: 'sv' }, t('servingN', sc)),
+    el('button', { cls: 'ghost sm', 'aria-label': t('incServ'), on: { click: () => { scales[r.id] = sc + 1; render(); } } }, '+')
+  ]) : null;
+
+  const countEl = el('span', { cls: 'meta' }, readyText());
+  const copyBtn = ing.length ? el('button', { cls: 'ghost sm', on: { click: () => {
+    const text = ing.map(x => scaleLine(x, f)).join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(t('copied')), () => toast(t('copyNo')));
+    else toast(t('copyNA'));
+  } } }, t('copyList')) : null;
+  const clearBtn = ing.length ? el('button', { cls: 'ghost sm', on: { click: () => { tk.ing = {}; render(); } } }, t('clearTicks')) : null;
+
+  const ingList = ing.length
+    ? el('ul', { cls: 'checks' }, ing.map((x, i) => {
+        const cb = el('input', { type: 'checkbox' });
+        cb.checked = !!tk.ing[i];
+        const li = el('li', { cls: tk.ing[i] ? 'done' : '' }, [el('label', { cls: 'chk' }, [cb, el('span', {}, scaleLine(x, f))])]);
+        cb.addEventListener('change', () => {
+          tk.ing[i] = cb.checked;
+          li.classList.toggle('done', cb.checked);
+          countEl.textContent = readyText();
+        });
+        return li;
+      }))
+    : el('p', { cls: 'muted' }, t('noIng'));
+
+  const stepList = steps.length
+    ? el('div', { cls: 'steps' }, steps.map((s, i) => {
+        const mins = minutesIn(s);
+        const btn = el('button', { cls: 'step' + (tk.step[i] ? ' done' : ''), 'aria-pressed': !!tk.step[i], on: { click: () => {
+          tk.step[i] = !tk.step[i];
+          btn.classList.toggle('done', !!tk.step[i]);
+          btn.setAttribute('aria-pressed', String(!!tk.step[i]));
+        } } }, [
+          el('span', { cls: 'num' }, String(i + 1)),
+          el('span', { cls: 'stxt' }, [s, mins ? el('div', { cls: 'meta' }, t('approxMin', mins)) : null])
+        ]);
+        return btn;
+      }))
+    : el('p', { cls: 'muted' }, t('noSteps'));
+
+  const photoCol = p
+    ? el('figure', { cls: 'photo-col' }, [
+        el('div', { cls: 'frame zoom', title: t('tapZoom'), on: { click: () => openLightbox(p, r.name) } }, [el('img', { src: p, alt: r.name || '' })]),
+        el('figcaption', { cls: 'cap' }, t('tapZoomCap'))
+      ])
+    : el('figure', { cls: 'photo-col' }, [
+        el('div', { cls: 'frame' }, [
+          el('span', {}, t('noPhotoYet')),
+          canWrite() ? el('button', { cls: 'ghost', on: { click: () => pickPhoto('photo', r.id) } }, t('addPhoto')) : null
+        ])
+      ]);
+
+  const toolbar = el('div', { cls: 'toolbar' }, [
+    el('button', { cls: 'ghost', on: { click: goList } }, t('backAll')),
+    el('button', { cls: 'ghost', on: { click: () => window.print() } }, t('print')),
+    canWrite() ? el('div', { cls: 'tools' }, [
+      el('button', { cls: 'ghost', on: { click: () => pickPhoto('photo', r.id) } }, p ? t('changePhoto') : t('addPhoto')),
+      el('button', { on: { click: () => openRecipe(r.id, true) } }, t('edit')),
+      el('button', { cls: state.confirmDel ? 'danger' : 'ghost', on: { click: deleteCurrent } }, state.confirmDel ? t('delAgain') : t('del'))
+    ]) : null
+  ]);
+
+  return el('div', {}, [
+    toolbar,
+    el('div', { cls: 'sheet' }, [
+      photoCol,
+      el('div', { cls: 'main-col' }, [
+        el('h1', {}, r.name || t('untitledRecipe')),
+        metaText(r) ? el('div', { cls: 'meta' }, metaText(r)) : null,
+        el('dl', { cls: 'facts' }, [
+          el('div', { cls: 'fact' }, [el('dt', {}, t('servingsLbl')), el('dd', {}, scalerEl || r.servings || '—')]),
+          fact(t('timeLbl'), r.time),
+          fact(t('ingLbl'), ing.length ? String(ing.length) : ''),
+          fact(t('stepsLbl'), steps.length ? String(steps.length) : '')
+        ]),
+        base && sc !== base ? el('p', { cls: 'scale-note' }, t('scaleNote', r.servings)) : null,
+        section(t('ingLbl'), el('div', { cls: 'tools' }, [countEl, copyBtn, clearBtn]), ingList),
+        r.notes ? section(t('notesT'), null, el('div', { cls: 'notes' }, r.notes)) : null,
+        section(t('methodT'), null, stepList),
+        cookedSection(r),
+        commentsSection(r),
+        section(t('recordT'), null, el('dl', { cls: 'record' }, [
+          fact(t('origServ'), r.servings),
+          fact(t('origTime'), r.time),
+          fact(t('addedOn'), fmtDate(r.createdAt)),
+          fact(t('lastUpd'), fmtDate(r.updatedAt))
+        ]))
+      ])
+    ])
+  ]);
+}
+
+function editView() {
+  const d = state.draft;
+  const p = safePhoto(d.photo);
+  return el('div', {}, [
+    el('div', { cls: 'toolbar' }, [el('button', { cls: 'ghost', on: { click: cancelEdit } }, t('cancel'))]),
+    p
+      ? el('div', { cls: 'frame zoom', title: t('tapZoom'), on: { click: () => openLightbox(p, d.name) } }, [el('img', { src: p, alt: d.name || '' })])
+      : el('div', { cls: 'frame' }, [t('noPhotoYet')]),
+    p ? el('div', { cls: 'cap' }, t('tapZoomCap')) : null,
+    el('div', { cls: 'row' }, [el('button', { cls: 'ghost', on: { click: () => pickPhoto('photo', d.id) } }, p ? t('changePhoto') : t('addPhoto'))]),
+    el('label', { cls: 'f', for: 'f-name' }, t('nameLbl')),
+    el('input', { id: 'f-name', type: 'text', value: d.name, placeholder: t('namePh'), on: { input: e => d.name = e.target.value } }),
+    el('label', { cls: 'f', for: 'f-serv' }, t('servingsLbl')),
+    el('input', { id: 'f-serv', type: 'text', value: d.servings, placeholder: t('servPh'), on: { input: e => d.servings = e.target.value } }),
+    el('label', { cls: 'f', for: 'f-time' }, t('timeLbl')),
+    el('input', { id: 'f-time', type: 'text', value: d.time, placeholder: t('timePh'), on: { input: e => d.time = e.target.value } }),
+    el('label', { cls: 'f', for: 'f-ing' }, t('ingLblLong')),
+    el('textarea', { id: 'f-ing', value: (d.ingredients || []).join('\n'), on: { input: e => d.ingredients = lines(e.target.value) } }),
+    el('label', { cls: 'f', for: 'f-steps' }, t('stepsLblLong')),
+    el('textarea', { id: 'f-steps', value: (d.steps || []).join('\n'), on: { input: e => d.steps = lines(e.target.value) } }),
+    el('label', { cls: 'f', for: 'f-notes' }, t('notesT')),
+    el('textarea', { id: 'f-notes', value: d.notes || '', on: { input: e => d.notes = e.target.value } }),
+    el('div', { cls: 'row' }, [
+      el('button', { on: { click: saveEdit } }, t('save')),
+      el('button', { cls: 'ghost', on: { click: cancelEdit } }, t('cancel'))
+    ])
+  ]);
+}
+
+function loginView() {
+  return el('div', { cls: 'login' }, [
+    el('img', { cls: 'empty-logo', src: LOGO, alt: '' }),
+    el('h1', {}, t('appName')),
+    el('p', {}, t('loginIntro')),
+    state.authError === 'notAllowed' ? el('p', { cls: 'warn' }, t('notAllowed')) : null,
+    el('button', { on: { click: signIn } }, t('signIn'))
+  ]);
+}
+
+function canWrite() { return !!user; }
+
+function renderTop() {
+  const actions = $('#topActions');
+  actions.replaceChildren();
+  actions.append(el('button', { cls: 'ghost sm', on: { click: () => setLang(lang === 'ms' ? 'en' : 'ms') } }, t('switchLang')));
+  if (showInstallBtn()) actions.append(el('button', { cls: 'ghost sm', on: { click: installApp } }, t('install')));
+  if (user) actions.append(el('button', { cls: 'ghost sm', on: { click: () => signOut(auth) } }, t('signOut')));
+}
+
+function render() {
+  renderTop();
+  $('#title').textContent = state.view === 'detail' && user ? t('recipeTitle') : t('appName');
+  fab.classList.toggle('hidden', !(user && state.view === 'list'));
+  if (!authReady) { app.replaceChildren(); return; }
+  if (!user) { app.replaceChildren(loginView()); return; }
+  if (state.view === 'detail' && !state.editing && loaded && !find(state.id)) { goList(); return; }
+  if (state.view === 'list') app.replaceChildren(listView());
+  else app.replaceChildren(state.editing ? editView() : detailView());
+  if (state.view === 'list' && !user) return;
+  if (state.focusName) {
+    state.focusName = false;
+    const f = $('#f-name');
+    if (f) f.focus();
+  }
+}
+
+fab.addEventListener('click', () => { if (user) pickPhoto('new'); });
+
+// ---------- start ----------
+document.documentElement.lang = lang;
+applyStatic();
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
