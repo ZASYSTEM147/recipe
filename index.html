@@ -274,6 +274,11 @@ h1{font-size:30px}
 .pboxes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pbox{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:var(--chip);border-radius:999px;padding:5px 10px;cursor:pointer}
 .pbox input{accent-color:var(--herb);width:16px;height:16px;margin:0}
+button.card,button.lrow{position:relative}
+button.sel{outline:3px solid var(--herb);outline-offset:-3px}
+button.sel::after{content:'✓';position:absolute;top:8px;right:8px;z-index:1;background:var(--herb);color:var(--herb-ink);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.selbar strong{margin-right:auto}
 .urow{gap:8px}
 </style>
 </head>
@@ -395,6 +400,26 @@ Object.assign(I18N.en, {
   viewP: 'View', editP: 'Edit', uploadP: 'Upload', noViewT: 'No view access',
   noViewMsg: 'Your account is not allowed to view recipes yet. Contact the admin.', deniedSec: 'Rejected'
 });
+Object.assign(I18N.ms, {
+  selectMode: 'Pilih', selectedN: 'Dipilih: {0}', selectAll: 'Pilih semua', cancelSel: 'Batal', delSel: 'Padam dipilih',
+  deletedN: '{0} resipi dipadam', reading: 'Membaca {0} daripada {1}…', autoFill: 'Isi automatik daripada gambar',
+  autoFilled: 'Butiran diisi daripada gambar. Semak sebelum simpan.', aiUnavailable: 'Isi automatik tidak tersedia. Admin perlu sediakan fungsi AI.',
+  bulkDoneRead: '{0} resipi ditambah, {1} dibaca daripada gambar. Semak setiap resipi.'
+});
+Object.assign(I18N.en, {
+  selectMode: 'Select', selectedN: 'Selected: {0}', selectAll: 'Select all', cancelSel: 'Cancel', delSel: 'Delete selected',
+  deletedN: '{0} recipes deleted', reading: 'Reading {0} of {1}…', autoFill: 'Auto-fill from photo',
+  autoFilled: 'Details filled from the photo. Check before saving.', aiUnavailable: 'Auto-fill is not available. The admin needs to set up the AI function.',
+  bulkDoneRead: '{0} recipes added, {1} read from photos. Check each recipe.'
+});
+Object.assign(I18N.ms, {
+  aiUnavailable: 'Isi automatik tidak dapat dijalankan di peranti ini. Sila isi secara manual.',
+  autoFilled: 'Teks dibaca daripada gambar. Semak dan betulkan sebelum simpan.'
+});
+Object.assign(I18N.en, {
+  aiUnavailable: 'Auto-fill could not run on this device. Please fill in manually.',
+  autoFilled: 'Text read from the photo. Check and correct before saving.'
+});
 let lang = 'ms';
 try { lang = localStorage.getItem('rm-lang') === 'en' ? 'en' : 'ms'; } catch (e) { /* default */ }
 function t(k, ...a) {
@@ -421,7 +446,7 @@ const $ = s => document.querySelector(s);
 const app = $('#app'), fileIn = $('#file'), bulkIn = $('#bulk'), fab = $('#fab');
 const dock = $('#dock'), bulkBtn = $('#bulkBtn');
 let user = null, authReady = false, recipes = [], loaded = false, recipesUnsub = null;
-let state = { layout: 'grid', view: 'list', id: null, editing: false, draft: null, q: '', confirmDel: false, confirmKey: null, focusName: false, busy: false, cookForm: null, authError: '' };
+let state = { selectMode: false, selected: new Set(), layout: 'grid', view: 'list', id: null, editing: false, draft: null, q: '', confirmDel: false, confirmKey: null, focusName: false, busy: false, cookForm: null, authError: '' };
 let fileMode = null, gridEl = null, installEvt = null, watched = null, unsubs = [];
 const scales = {}, ticks = {}, extras = {}, commentDraft = {};
 
@@ -759,24 +784,192 @@ async function addNew(photo) {
   if (!(await persist(r))) return;
   state.focusName = true;
   openRecipe(r.id, true);
+  if (photo) autoFillRecipe(r.id);
 }
 
 // Several photos at once: one recipe per photo, named from the file name
 async function bulkAdd(files) {
-  let ok = 0;
+  let ok = 0, read = 0, aiOk = true;
   for (let i = 0; i < files.length; i++) {
     setStatus(t('uploading', i + 1, files.length));
     try {
       const url = await resizeImage(files[i]);
-      const r = { id: newId(), name: nameFromFile(files[i].name), photo: url, servings: '', time: '', ingredients: [], steps: [], notes: '', createdAt: Date.now(), createdBy: myEmailLower() };
-      if (await persist(r)) {
-        if (await resolveDuplicate(r)) ok++;
+      const r = { id: newId(), name: '', photo: url, servings: '', time: '', ingredients: [], steps: [], notes: '', createdAt: Date.now(), createdBy: myEmailLower() };
+      if (aiOk) {
+        setStatus(t('reading', i + 1, files.length));
+        try { applyFill(r, await readPhoto(url)); read++; }
+        catch (e) { aiOk = false; toast(t('aiUnavailable')); }
       }
+      if (!r.name) r.name = nameFromFile(files[i].name);
+      if (await persist(r) && await resolveDuplicate(r)) ok++;
     } catch (e) { /* skip a file that cannot be read */ }
   }
   setStatus('');
-  toast(ok ? t('bulkDone', ok) : t('bulkNone'));
+  toast(ok ? t('bulkDoneRead', ok, read) : t('bulkNone'));
   if (state.view === 'list') render();
+}
+
+// ---------- read recipe details from a photo (Cloud Function) ----------
+// Reads the text in the photo on the device (free, no API key). Works best on printed text.
+let ocrWorker = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('ocr')));
+    s.onerror = () => reject(new Error('ocr'));
+    document.head.append(s);
+  });
+}
+async function getOcr() {
+  if (!ocrWorker) {
+    const T = await loadTesseract();
+    ocrWorker = await T.createWorker('eng');
+  }
+  return ocrWorker;
+}
+function enlargeForOcr(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.max(1, Math.min(3, 1800 / Math.max(img.naturalWidth, img.naturalHeight)));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c);
+    };
+    img.onerror = () => reject(new Error('img'));
+    img.src = src;
+  });
+}
+async function readPhoto(src) {
+  const canvas = await enlargeForOcr(src);
+  const worker = await getOcr();
+  const { data } = await worker.recognize(canvas);
+  return parseRecipeText(data.text || '');
+}
+
+const HEAD_ING = /^(bahan[- ]?bahan|bahan|ingredients?)\b\s*:?/i;
+const HEAD_STEPS = /^(cara[- ]?cara(\s+memasak)?|cara memasak|langkah[- ]?langkah|langkah|method|steps?|instructions?|directions?)\b\s*:?/i;
+const HEAD_NOTES = /^(nota|notes?|tips?|petua)\b\s*:?/i;
+const cleanItem = s => s.replace(/^[-•*·]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
+
+// Turns plain OCR text into recipe fields using section headings and simple patterns
+function parseRecipeText(text) {
+  const lines = text.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length > 1);
+  const out = { name: '', servings: '', time: '', ingredients: [], steps: [], notes: '' };
+  const notesLines = [];
+  let section = null;
+  const addItem = (arr, line, forceNew = false) => {
+    const isNew = forceNew || /^([-•*·]|\d+[.)]\s)/.test(line) || arr.length === 0;
+    const item = cleanItem(line);
+    if (!item) return;
+    if (isNew) arr.push(item);
+    else arr[arr.length - 1] += ' ' + item;
+  };
+  for (const line of lines) {
+    if (HEAD_ING.test(line)) { section = 'ing'; const rest = line.replace(HEAD_ING, '').trim(); if (rest) addItem(out.ingredients, rest, true); continue; }
+    if (HEAD_STEPS.test(line)) { section = 'steps'; const rest = line.replace(HEAD_STEPS, '').trim(); if (rest) addItem(out.steps, rest); continue; }
+    if (HEAD_NOTES.test(line)) { section = 'notes'; const rest = line.replace(HEAD_NOTES, '').trim(); if (rest) notesLines.push(rest); continue; }
+    if (!out.name && !section && /[a-zA-Z]{3}/.test(line)) { out.name = line.slice(0, 80); continue; }
+    if (!out.servings) { const m = line.match(/(\d+)\s*(orang|hidangan|pax|servings?|serves?|portions?)/i); if (m) out.servings = m[1] + ' ' + m[2]; }
+    if (!out.time) { const m = line.match(/(\d+)\s*(minit|minutes?|mins?|min|jam|hours?|hrs?)\b/i); if (m) out.time = m[0]; }
+    if (section === 'ing') addItem(out.ingredients, line, true);
+    else if (section === 'steps') addItem(out.steps, line);
+    else if (section === 'notes') notesLines.push(line);
+  }
+  // No headings found: guess ingredients from measurements and numbered lines as steps
+  if (!out.ingredients.length && !out.steps.length) {
+    for (const line of lines) {
+      if (/\b\d+([.,]\d+)?\s*(g|gram|kg|ml|l|sudu|cawan|biji|btg|tbsp|tsp|cup)\b/i.test(line)) out.ingredients.push(cleanItem(line));
+      else if (/^\d+[.)]\s/.test(line)) out.steps.push(cleanItem(line));
+    }
+  }
+  out.ingredients = out.ingredients.slice(0, 100);
+  out.steps = out.steps.slice(0, 100);
+  out.notes = notesLines.join('\n');
+  return out;
+}
+// Fills only empty fields, so anything already typed is kept
+function applyFill(d, j) {
+  const str = v => typeof v === 'string' ? v.trim() : '';
+  const arr = v => Array.isArray(v) ? v.map(str).filter(Boolean) : [];
+  if (!d.name) d.name = str(j.name);
+  if (!d.servings) d.servings = str(j.servings);
+  if (!d.time) d.time = str(j.time);
+  if (!(d.ingredients || []).length) d.ingredients = arr(j.ingredients);
+  if (!(d.steps || []).length) d.steps = arr(j.steps);
+  if (!d.notes) d.notes = str(j.notes);
+}
+async function autoFillRecipe(id) {
+  const cur = find(id);
+  if (!cur || !safePhoto(cur.photo)) return;
+  const editingHere = !!(state.editing && state.id === id && state.draft);
+  setStatus(t('reading', 1, 1));
+  try {
+    const d = await readPhoto(cur.photo);
+    if (editingHere) {
+      applyFill(state.draft, d);
+      render();
+    } else {
+      const target = clone(find(id) || cur);
+      applyFill(target, d);
+      await persist(target);
+    }
+    toast(t('autoFilled'));
+  } catch (e) {
+    toast(t('aiUnavailable'));
+  } finally {
+    setStatus('');
+  }
+}
+
+// ---------- selection and bulk delete (admin) ----------
+function selCls(id) { return state.selectMode && state.selected.has(id) ? ' sel' : ''; }
+function visibleItems() {
+  const q = state.q.trim().toLowerCase();
+  return recipes
+    .filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.ingredients || []).join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || '', lang === 'en' ? 'en' : 'ms'));
+}
+function onCardTap(id) {
+  if (!state.selectMode) { openRecipe(id, false); return; }
+  if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+  render();
+}
+function setSelect(on) {
+  state.selectMode = on;
+  state.selected = new Set();
+  state.confirmKey = null;
+  render();
+}
+function selectAllVisible() {
+  state.selected = new Set(visibleItems().map(r => r.id));
+  render();
+}
+async function deleteSelected() {
+  const ids = [...state.selected];
+  if (!ids.length) return;
+  for (const id of ids) await removeRecipe(id);
+  state.selectMode = false;
+  state.selected = new Set();
+  state.confirmKey = null;
+  toast(t('deletedN', ids.length));
+  render();
+}
+function selectBar() {
+  const n = state.selected.size;
+  if (!state.selectMode) {
+    return el('div', { cls: 'menu-actions' }, [el('button', { cls: 'ghost', on: { click: () => setSelect(true) } }, t('selectMode'))]);
+  }
+  return el('div', { cls: 'selbar' }, [
+    el('strong', {}, t('selectedN', n)),
+    el('button', { cls: 'ghost sm', on: { click: selectAllVisible } }, t('selectAll')),
+    n ? twoTapBtn('bulkdel', t('delSel'), deleteSelected) : null,
+    el('button', { cls: 'ghost sm', on: { click: () => setSelect(false) } }, t('cancelSel'))
+  ]);
 }
 
 // Duplicate-name dialog: replace, rename or skip
@@ -1049,7 +1242,7 @@ function listView() {
   const search = el('input', { type: 'search', placeholder: t('searchPh'), 'aria-label': t('searchPh'), value: state.q,
     on: { input: e => { state.q = e.target.value; fillGrid(); } } });
   const kids = [];
-  if (isAdminUser()) kids.push(adminPanel());
+  if (isAdminUser()) kids.push(adminPanel(), selectBar());
   kids.push(el('div', { cls: 'search' }, [search]));
   if (permOf('upload')) kids.push(el('div', { cls: 'menu-actions' }, [
     el('button', { cls: 'ghost', on: { click: () => addNew('') } }, t('addNoPhoto')),
@@ -1082,7 +1275,7 @@ function fillGrid() {
   for (const r of items) {
     const p = safePhoto(r.photo);
     if (asList) {
-      grid.append(el('button', { cls: 'lrow', on: { click: () => openRecipe(r.id, false) } }, [
+      grid.append(el('button', { cls: 'lrow' + selCls(r.id), on: { click: () => onCardTap(r.id) } }, [
         p ? el('img', { cls: 'lrow-img', src: p, alt: '' }) : el('div', { cls: 'lrow-img' }),
         el('div', { cls: 'lrow-t' }, [
           el('div', { cls: 'lrow-n' }, r.name || t('noTitle')),
@@ -1091,7 +1284,7 @@ function fillGrid() {
       ]));
       continue;
     }
-    grid.append(el('button', { cls: 'card', on: { click: () => openRecipe(r.id, false) } }, [
+    grid.append(el('button', { cls: 'card' + selCls(r.id), on: { click: () => onCardTap(r.id) } }, [
       el('div', { cls: 'thumb' }, p ? [el('img', { src: p, alt: '' })] : [t('noPhoto')]),
       el('div', { cls: 'card-t' }, [
         el('div', { cls: 'card-n' }, r.name || t('noTitle')),
@@ -1268,7 +1461,10 @@ function editView() {
       ? el('div', { cls: 'frame zoom', title: t('tapZoom'), on: { click: () => openLightbox(p, d.name) } }, [el('img', { src: p, alt: d.name || '' })])
       : el('div', { cls: 'frame' }, [t('noPhotoYet')]),
     p ? el('div', { cls: 'cap' }, t('tapZoomCap')) : null,
-    el('div', { cls: 'row' }, [el('button', { cls: 'ghost', on: { click: () => pickPhoto('photo', d.id) } }, p ? t('changePhoto') : t('addPhoto'))]),
+    el('div', { cls: 'row' }, [
+      el('button', { cls: 'ghost', on: { click: () => pickPhoto('photo', d.id) } }, p ? t('changePhoto') : t('addPhoto')),
+      p ? el('button', { cls: 'ghost', on: { click: () => autoFillRecipe(d.id) } }, t('autoFill')) : null
+    ]),
     el('label', { cls: 'f', for: 'f-name' }, t('nameLbl')),
     el('input', { id: 'f-name', type: 'text', value: d.name, placeholder: t('namePh'), on: { input: e => d.name = e.target.value } }),
     el('label', { cls: 'f', for: 'f-serv' }, t('servingsLbl')),
@@ -1382,7 +1578,7 @@ function renderTop() {
 function render() {
   renderTop();
   $('#title').textContent = state.view === 'detail' && user ? t('recipeTitle') : t('appName');
-  dock.classList.toggle('hidden', !(permOf('upload') && state.view === 'list'));
+  dock.classList.toggle('hidden', !(permOf('upload') && state.view === 'list' && !state.selectMode));
   if (!authReady) { app.replaceChildren(); return; }
   if (access !== 'approved' || !permOf('view')) { app.replaceChildren(accessView()); return; }
   if (state.view === 'detail' && !state.editing && loaded && !find(state.id)) { goList(); return; }
