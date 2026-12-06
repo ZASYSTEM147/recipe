@@ -279,6 +279,13 @@ button.sel{outline:3px solid var(--herb);outline-offset:-3px}
 button.sel::after{content:'✓';position:absolute;top:8px;right:8px;z-index:1;background:var(--herb);color:var(--herb-ink);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
 .selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .selbar strong{margin-right:auto}
+/* Header: title on its own line, labelled buttons below it */
+.top .wrap{flex-wrap:wrap;row-gap:8px;padding-top:10px;padding-bottom:10px;min-height:0;justify-content:flex-start}
+.brand-row{flex:1 1 100%}
+.brand{font-size:22px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+.logo{width:44px;height:44px}
+.top-actions{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start;gap:6px}
+.top-actions button{font-size:13px;padding:7px 12px;white-space:nowrap}
 .urow{gap:8px}
 </style>
 </head>
@@ -286,7 +293,7 @@ button.sel::after{content:'✓';position:absolute;top:8px;right:8px;z-index:1;ba
 <header class="top"><div class="wrap"><div class="brand-row"><img class="logo" id="logo" alt=""><div class="brand" id="title">Menu Resipi</div></div><div class="top-actions" id="topActions"></div></div></header>
 <div class="wrap"><div id="status"></div></div>
 <main class="wrap" id="app"></main>
-<div id="dock" class="dock hidden"><button id="bulkBtn" class="ghost ico" aria-label="Upload" title="Upload">⬆</button><button id="fab"></button></div>
+<div id="dock" class="dock hidden"><button id="bulkBtn" class="ghost sm">Muat naik</button><button id="fab"></button></div>
 <input type="file" id="file" accept="image/*" class="hidden">
 <input type="file" id="bulk" accept="image/*" multiple class="hidden">
 <div id="toast" role="status"></div>
@@ -420,6 +427,8 @@ Object.assign(I18N.en, {
   aiUnavailable: 'Auto-fill could not run on this device. Please fill in manually.',
   autoFilled: 'Text read from the photo. Check and correct before saving.'
 });
+Object.assign(I18N.ms, { shortUpload: 'Muat naik' });
+Object.assign(I18N.en, { shortUpload: 'Upload' });
 let lang = 'ms';
 try { lang = localStorage.getItem('rm-lang') === 'en' ? 'en' : 'ms'; } catch (e) { /* default */ }
 function t(k, ...a) {
@@ -437,6 +446,7 @@ function applyStatic() {
   document.title = t('appName');
   $('#logo').src = LOGO;
   $('#fab').textContent = t('addRecipe');
+  bulkBtn.textContent = t('shortUpload');
   bulkBtn.title = t('bulkUpload');
   bulkBtn.setAttribute('aria-label', t('bulkUpload'));
 }
@@ -1569,10 +1579,10 @@ function renderTop() {
   const actions = $('#topActions');
   actions.replaceChildren();
   const dark = effectiveTheme() === 'dark';
-  actions.append(el('button', { cls: 'ghost ico', title: dark ? t('lightMode') : t('darkMode'), 'aria-label': dark ? t('lightMode') : t('darkMode'), on: { click: toggleTheme } }, dark ? '☀' : '☾'));
-  actions.append(el('button', { cls: 'ghost ico', title: t('switchLang'), 'aria-label': t('switchLang'), on: { click: () => setLang(lang === 'ms' ? 'en' : 'ms') } }, lang === 'ms' ? 'EN' : 'BM'));
-  if (showInstallBtn()) actions.append(el('button', { cls: 'ico', title: t('install'), 'aria-label': t('install'), on: { click: installApp } }, '⬇'));
-  if (user) actions.append(el('button', { cls: 'ghost ico', title: t('signOut'), 'aria-label': t('signOut'), on: { click: () => signOut(auth) } }, '⏻'));
+  actions.append(el('button', { cls: 'ghost sm', on: { click: toggleTheme } }, dark ? t('lightMode') : t('darkMode')));
+  actions.append(el('button', { cls: 'ghost sm', on: { click: () => setLang(lang === 'ms' ? 'en' : 'ms') } }, t('switchLang')));
+  if (showInstallBtn()) actions.append(el('button', { cls: 'sm', on: { click: installApp } }, t('install')));
+  if (user) actions.append(el('button', { cls: 'ghost sm', on: { click: () => signOut(auth) } }, t('signOut')));
 }
 
 function render() {
