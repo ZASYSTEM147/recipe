@@ -1,20 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only these Google accounts can read or change recipes.
-    // Replace the example emails with your own.
-    function allowed() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['you@example.com', 'partner@example.com'];
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isAdmin() {
+      return signedIn() && myEmail() == 'za.system.147@gmail.com';
+    }
+    // A user is approved when their users/{email} document has status 'approved'
+    function isApproved() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(myEmail()))
+        && get(/databases/$(database)/documents/users/$(myEmail())).data.status == 'approved';
     }
 
-    match /recipes/{recipeId} {
-      allow read, write: if allowed();
+    // Access requests. A new user may only create their own 'pending' request.
+    // Only the admin can approve or reject.
+    match /users/{email} {
+      allow read: if isAdmin() || (signedIn() && myEmail() == email);
+      allow create: if signedIn()
+        && myEmail() == email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['email', 'name', 'status', 'createdAt']);
+      allow update, delete: if isAdmin();
+    }
 
-      // Cooked photos and comments stored under each recipe
+    // Recipes: admin and approved users only
+    match /recipes/{recipeId} {
+      allow read, write: if isAdmin() || isApproved();
+
       match /{subcollection}/{docId} {
-        allow read, write: if allowed();
+        allow read, write: if isAdmin() || isApproved();
       }
     }
   }

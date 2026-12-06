@@ -43,10 +43,32 @@ dl{margin:0}
 .logo{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;display:block;background:var(--chip)}
 .empty-logo{width:200px;max-width:70%;height:auto;display:block;margin:8px auto 4px;border-radius:18px}
 
-.login{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center;margin-top:24px;display:grid;gap:12px;justify-items:center}
-.login h1{margin:0}
-.login p{margin:0;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.login{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:34px 24px 28px;text-align:center;margin:28px auto 0;max-width:440px;display:grid;gap:14px;justify-items:center;animation:rise .5s ease both;box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.login::before{content:"";position:absolute;inset:-40% -20% auto -20%;height:70%;background:radial-gradient(closest-side,var(--chip),transparent);opacity:.9;pointer-events:none}
+.login > *{position:relative}
+.login .hero{width:132px;height:auto;border-radius:22px;animation:float 4s ease-in-out infinite}
+.login h1{margin:4px 0 0;font-size:30px}
+.login p{margin:0;color:var(--muted);max-width:340px}
 .login .warn{color:var(--danger)}
+.login .feats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
+.login .feats span{background:var(--chip);color:var(--ink);font-size:13px;padding:6px 12px;border-radius:999px;animation:rise .6s ease both}
+.login .feats span:nth-child(2){animation-delay:.08s}
+.login .feats span:nth-child(3){animation-delay:.16s}
+.login .go{font-size:16px;padding:13px 26px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(47,107,79,.25);transition:transform .15s ease,box-shadow .15s ease}
+.login .go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 26px rgba(47,107,79,.32)}
+.login .note{font-size:13px;color:var(--muted)}
+.login .big{font-size:44px;line-height:1}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}
+.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
+.admin-card h2{font-family:var(--display);font-size:20px;margin:0 0 8px}
+.admin-card h3{font-size:13px;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.urow:last-child{border-bottom:0}
+.urow-t{min-width:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Menu */
 .search input{font:inherit;width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
@@ -180,7 +202,7 @@ textarea{min-height:120px;resize:vertical}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // ---------- Firebase (config from your Firebase console) ----------
@@ -196,6 +218,7 @@ const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
 const auth = getAuth(fbApp);
 const LOGO = 'logo.jpg';
+const ADMIN_EMAIL = 'za.system.147@gmail.com';
 
 // ---------- language (Bahasa Melayu / English) ----------
 const I18N = {
@@ -260,6 +283,24 @@ const I18N = {
     close: '✕ Close', connecting: 'Still connecting to saved recipes…', loadErr: 'Could not load recipes: {0}'
   }
 };
+Object.assign(I18N.ms, {
+  darkMode: 'Mod gelap', lightMode: 'Mod cerah', checking: 'Menyemak akses…', pendingT: 'Menunggu kelulusan',
+  pendingMsg: 'Permintaan untuk {0} telah dihantar. Admin perlu meluluskan akaun anda.', checkAgain: 'Semak semula',
+  deniedT: 'Akses ditolak', deniedMsg: 'Permintaan akses anda tidak diluluskan. Hubungi admin.', accessErr: 'Tidak dapat menyemak akses. Cuba lagi.',
+  signingIn: 'Sedang log masuk…', approvalNote: 'Akaun baharu perlu diluluskan oleh admin sebelum boleh digunakan.',
+  feat1: 'Simpan resipi di awan', feat2: 'Guna di telefon dan komputer', feat3: 'Kongsi dengan keluarga',
+  adminT: 'Permintaan akses', noPending: 'Tiada permintaan baharu', approve: 'Lulus', reject: 'Tolak', revoke: 'Batal akses',
+  approvedT: 'Pengguna diluluskan', noApproved: 'Belum ada pengguna lain.'
+});
+Object.assign(I18N.en, {
+  darkMode: 'Dark mode', lightMode: 'Light mode', checking: 'Checking access…', pendingT: 'Waiting for approval',
+  pendingMsg: 'Access request sent for {0}. The admin needs to approve your account.', checkAgain: 'Check again',
+  deniedT: 'Access denied', deniedMsg: 'Your access request was not approved. Contact the admin.', accessErr: 'Could not check access. Try again.',
+  signingIn: 'Signing in…', approvalNote: 'New accounts must be approved by the admin before use.',
+  feat1: 'Save recipes in the cloud', feat2: 'Use on phone and computer', feat3: 'Share with family',
+  adminT: 'Access requests', noPending: 'No new requests', approve: 'Approve', reject: 'Reject', revoke: 'Revoke access',
+  approvedT: 'Approved users', noApproved: 'No other users yet.'
+});
 let lang = 'ms';
 try { lang = localStorage.getItem('rm-lang') === 'en' ? 'en' : 'ms'; } catch (e) { /* default */ }
 function t(k, ...a) {
@@ -449,22 +490,97 @@ function stopRecipes() {
 }
 
 // ---------- sign-in ----------
-onAuthStateChanged(auth, u => {
+// access: 'none' | 'checking' | 'pending' | 'approved' | 'denied' | 'error'
+let access = 'none', usersUnsub = null, usersList = [];
+const isAdminEmail = e => (e || '').toLowerCase() === ADMIN_EMAIL;
+function isAdminUser() { return !!user && isAdminEmail(user.email); }
+
+onAuthStateChanged(auth, async u => {
   user = u;
   authReady = true;
-  if (u) startRecipes(); else stopRecipes();
-  render();
+  if (!u) { access = 'none'; stopRecipes(); stopAdmin(); render(); return; }
+  await checkAccess();
 });
 getRedirectResult(auth).catch(() => {});
+
+async function checkAccess() {
+  if (!user) return;
+  access = 'checking';
+  render();
+  const email = (user.email || '').toLowerCase();
+  if (isAdminEmail(email)) {
+    access = 'approved';
+    startRecipes();
+    startAdmin();
+    render();
+    return;
+  }
+  try {
+    const ref = doc(db, 'users', email);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { email, name: user.displayName || '', status: 'pending', createdAt: Date.now() });
+      access = 'pending';
+    } else {
+      const s = snap.data().status;
+      access = s === 'approved' ? 'approved' : s === 'denied' ? 'denied' : 'pending';
+    }
+    if (access === 'approved') startRecipes(); else stopRecipes();
+  } catch (e) {
+    access = 'error';
+  }
+  render();
+}
+
+// Admin: watch all users so requests can be approved
+function startAdmin() {
+  if (usersUnsub) return;
+  usersUnsub = onSnapshot(collection(db, 'users'), snap => {
+    usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, () => toast(t('accessErr')));
+}
+function stopAdmin() {
+  if (usersUnsub) usersUnsub();
+  usersUnsub = null;
+  usersList = [];
+}
+async function setUserStatus(email, status) {
+  try {
+    await setDoc(doc(db, 'users', email), { status }, { merge: true });
+    toast(t('saved'));
+  } catch (e) { toast(t('saveErr')); }
+}
+
 async function signIn() {
+  if (state.signingIn) return;
   const provider = new GoogleAuthProvider();
+  state.signingIn = true;
+  render();
   try { await signInWithPopup(auth, provider); }
   catch (e) {
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
       try { await signInWithRedirect(auth, provider); } catch (err) { toast(t('authFail')); }
     } else if (e.code !== 'auth/popup-closed-by-user') toast(t('authFail'));
+  } finally {
+    state.signingIn = false;
+    render();
   }
 }
+
+// ---------- dark mode ----------
+let theme = 'system';
+try { theme = localStorage.getItem('rm-theme') || 'system'; } catch (e) { /* default */ }
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+function effectiveTheme() { return theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme; }
+function applyTheme() { document.documentElement.dataset.theme = effectiveTheme(); }
+function toggleTheme() {
+  theme = effectiveTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('rm-theme', theme); } catch (e) { /* ignore */ }
+  applyTheme();
+  renderTop();
+}
+systemDark.addEventListener('change', () => { if (theme === 'system') { applyTheme(); renderTop(); } });
 
 // ---------- install (PWA) ----------
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderTop(); });
@@ -805,7 +921,9 @@ function listView() {
   gridEl = el('div', {});
   const search = el('input', { type: 'search', placeholder: t('searchPh'), 'aria-label': t('searchPh'), value: state.q,
     on: { input: e => { state.q = e.target.value; fillGrid(); } } });
-  const kids = [el('div', { cls: 'search' }, [search])];
+  const kids = [];
+  if (isAdminUser()) kids.push(adminPanel());
+  kids.push(el('div', { cls: 'search' }, [search]));
   kids.push(el('div', { cls: 'menu-actions' }, [
     el('button', { cls: 'ghost', on: { click: () => addNew('') } }, t('addNoPhoto')),
     el('button', { cls: 'ghost', on: { click: () => bulkIn.click() } }, t('bulkUpload'))
@@ -1045,19 +1163,71 @@ function editView() {
 
 function loginView() {
   return el('div', { cls: 'login' }, [
-    el('img', { cls: 'empty-logo', src: LOGO, alt: '' }),
+    el('img', { cls: 'hero', src: LOGO, alt: '' }),
     el('h1', {}, t('appName')),
     el('p', {}, t('loginIntro')),
+    el('div', { cls: 'feats' }, [el('span', {}, t('feat1')), el('span', {}, t('feat2')), el('span', {}, t('feat3'))]),
     state.authError === 'notAllowed' ? el('p', { cls: 'warn' }, t('notAllowed')) : null,
-    el('button', { on: { click: signIn } }, t('signIn'))
+    el('button', { cls: 'go', disabled: !!state.signingIn, on: { click: signIn } },
+      state.signingIn ? [el('span', { cls: 'spin' }), t('signingIn')] : t('signIn')),
+    el('p', { cls: 'note' }, t('approvalNote'))
   ]);
 }
 
-function canWrite() { return !!user; }
+function accessView() {
+  if (!user) return loginView();
+  let icon = '', title = '', body = [];
+  if (access === 'checking' || access === 'none') {
+    return el('div', { cls: 'login' }, [el('span', { cls: 'spin big' }), el('p', {}, t('checking'))]);
+  }
+  if (access === 'pending') {
+    icon = '⏳'; title = t('pendingT'); body = [el('p', {}, t('pendingMsg', user.email || ''))];
+  } else if (access === 'denied') {
+    icon = '⛔'; title = t('deniedT'); body = [el('p', {}, t('deniedMsg'))];
+  } else {
+    icon = '⚠️'; title = t('accessErr'); body = [];
+  }
+  return el('div', { cls: 'login' }, [
+    el('div', { cls: 'big', 'aria-hidden': 'true' }, icon),
+    el('h1', {}, title),
+    ...body,
+    el('div', { cls: 'row' }, [
+      el('button', { on: { click: () => checkAccess() } }, t('checkAgain')),
+      el('button', { cls: 'ghost', on: { click: () => signOut(auth) } }, t('signOut'))
+    ])
+  ]);
+}
+
+function adminPanel() {
+  const pending = usersList.filter(u => u.status === 'pending');
+  const approved = usersList.filter(u => u.status === 'approved');
+  const row = (u, buttons) => el('div', { cls: 'urow' }, [
+    el('div', { cls: 'urow-t' }, [el('strong', {}, u.name || u.email), u.name ? el('div', { cls: 'meta' }, u.email) : null]),
+    el('div', { cls: 'tools' }, buttons)
+  ]);
+  return el('section', { cls: 'admin-card' }, [
+    el('h2', {}, t('adminT') + (pending.length ? ` (${pending.length})` : '')),
+    pending.length
+      ? el('div', {}, pending.map(u => row(u, [
+          el('button', { on: { click: () => setUserStatus(u.id, 'approved') } }, t('approve')),
+          el('button', { cls: 'ghost sm', on: { click: () => setUserStatus(u.id, 'denied') } }, t('reject'))
+        ])))
+      : el('p', { cls: 'meta' }, t('noPending')),
+    el('h3', {}, t('approvedT')),
+    approved.length
+      ? el('div', {}, approved.map(u => row(u, [
+          el('button', { cls: 'ghost sm', on: { click: () => setUserStatus(u.id, 'denied') } }, t('revoke'))
+        ])))
+      : el('p', { cls: 'meta' }, t('noApproved'))
+  ]);
+}
+
+function canWrite() { return access === 'approved'; }
 
 function renderTop() {
   const actions = $('#topActions');
   actions.replaceChildren();
+  actions.append(el('button', { cls: 'ghost sm', 'aria-label': 'Theme', on: { click: toggleTheme } }, effectiveTheme() === 'dark' ? t('lightMode') : t('darkMode')));
   actions.append(el('button', { cls: 'ghost sm', on: { click: () => setLang(lang === 'ms' ? 'en' : 'ms') } }, t('switchLang')));
   if (showInstallBtn()) actions.append(el('button', { cls: 'ghost sm', on: { click: installApp } }, t('install')));
   if (user) actions.append(el('button', { cls: 'ghost sm', on: { click: () => signOut(auth) } }, t('signOut')));
@@ -1066,9 +1236,9 @@ function renderTop() {
 function render() {
   renderTop();
   $('#title').textContent = state.view === 'detail' && user ? t('recipeTitle') : t('appName');
-  fab.classList.toggle('hidden', !(user && state.view === 'list'));
+  fab.classList.toggle('hidden', !(access === 'approved' && state.view === 'list'));
   if (!authReady) { app.replaceChildren(); return; }
-  if (!user) { app.replaceChildren(loginView()); return; }
+  if (access !== 'approved') { app.replaceChildren(accessView()); return; }
   if (state.view === 'detail' && !state.editing && loaded && !find(state.id)) { goList(); return; }
   if (state.view === 'list') app.replaceChildren(listView());
   else app.replaceChildren(state.editing ? editView() : detailView());
@@ -1084,6 +1254,7 @@ fab.addEventListener('click', () => { if (user) pickPhoto('new'); });
 
 // ---------- start ----------
 document.documentElement.lang = lang;
+applyTheme();
 applyStatic();
 render();
 if ('serviceWorker' in navigator) {
